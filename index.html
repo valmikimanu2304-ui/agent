@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Task Assistant – Smart Task &amp; Calendar Management</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f8;
+      --surface-3: #e4eaf4;
+      --border: #dce3ef;
+      --text: #0f172a;
+      --text-muted: #5b677c;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --indigo: #4f46e5;
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.1);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2334;
+      --surface-3: #243045;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --indigo: #818cf8;
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--indigo));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nav-count {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .nav-count.warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .nav-count.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .sidebar-card {
+      margin-top: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.81rem;
+    }
+
+    .sidebar-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    /* Main Content */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-left h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .topbar-left p {
+      margin: 2px 0 0;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .content-wrap {
+      padding: 22px 24px 48px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-success:hover { opacity: 0.92; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-danger:hover { opacity: 0.92; }
+    .btn-danger-ghost { color: var(--danger); border-color: transparent; background: transparent; }
+    .btn-danger-ghost:hover { background: var(--danger-soft); }
+    .btn-sm { padding: 5px 10px; font-size: 0.81rem; border-radius: 7px; }
+
+    .icon-btn {
+      position: relative;
+      padding: 7px 10px;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    /* Cards & Grids */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      line-height: 1.1;
+    }
+
+    .stat-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Forms */
+    .form-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+
+    .field label {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cat-Study { background: var(--primary-soft); color: var(--primary); }
+    .cat-Work { background: var(--purple-soft); color: var(--purple); }
+    .cat-Personal { background: var(--success-soft); color: var(--success); }
+    .cat-Projects { background: var(--teal-soft); color: var(--teal); }
+
+    .prio-High { background: var(--danger-soft); color: var(--danger); }
+    .prio-Medium { background: var(--warning-soft); color: var(--warning); }
+    .prio-Low { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .status-pending { background: var(--warning-soft); color: var(--warning); }
+    .status-approved { background: var(--success-soft); color: var(--success); }
+    .status-overdue { background: var(--danger-soft); color: var(--danger); }
+    .status-conflict { background: var(--danger-soft); color: var(--danger); }
+
+    /* Lists */
+    .list-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .item-card:hover { border-color: var(--primary); }
+    .item-card.done { opacity: 0.62; }
+    .item-card.done .item-title { text-decoration: line-through; }
+    .item-card.overdue-card { border-left: 4px solid var(--danger); }
+    .item-card.pending-card { border-left: 4px solid var(--warning); }
+    .item-card.approved-card { border-left: 4px solid var(--success); }
+
+    .item-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 3px; word-break: break-word; }
+    .item-desc { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 6px; }
+    .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-row select, .filter-row input {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .filter-row input[type="search"] { flex: 1; min-width: 180px; }
+
+    /* Calendar Grid */
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .month-head {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 0;
+    }
+
+    .day-cell {
+      min-height: 98px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: 0.15s ease;
+    }
+
+    .day-cell:hover { border-color: var(--primary); }
+    .day-cell.other-month { opacity: 0.42; }
+    .day-cell.today { border-color: var(--primary); background: var(--primary-soft); }
+    .day-cell.selected { box-shadow: 0 0 0 2px var(--primary); }
+
+    .day-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cal-pill {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-pill.conflict {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .week-col {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      min-height: 220px;
+      background: var(--surface);
+    }
+
+    .week-col.today { border-color: var(--primary); }
+
+    .week-col-head {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* AI Assistant Chat */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 3px;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 3px;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .proposal-inline {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    /* Banner Alerts */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .alert-warning {
+      background: var(--warning-soft);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+
+    .alert-danger {
+      background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+
+    .alert-info {
+      background: var(--primary-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    /* Notification Drawer & Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 { margin: 0 0 6px; font-size: 1.15rem; }
+    .modal-sub { margin: 0 0 14px; font-size: 0.88rem; color: var(--text-muted); }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 0.89rem;
+    }
+
+    .detail-table td {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .detail-table td:first-child {
+      width: 135px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--surface);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 1200;
+      max-width: 380px;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .slot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .slot-chip:hover { filter: brightness(0.95); }
+
+    @media (max-width: 1040px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+      .week-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid-2, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .month-grid { font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">✓</div>
+        <div class="brand-text">
+          <h1>Task Assistant</h1>
+          <span>Smart Planner &amp; Calendar</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary navigation">
+        <button class="nav-btn active" data-view="dashboard" type="button">
+          <span class="nav-left">📊 Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="tasks" type="button">
+          <span class="nav-left">📋 Tasks</span>
+          <span class="nav-count" id="navPendingTasks">0</span>
+        </button>
+        <button class="nav-btn" data-view="calendar" type="button">
+          <span class="nav-left">📅 Calendar</span>
+          <span class="nav-count" id="navEventsCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="assistant" type="button">
+          <span class="nav-left">🤖 AI Assistant</span>
+        </button>
+        <button class="nav-btn" data-view="approvals" type="button">
+          <span class="nav-left">🛡️ Approvals &amp; Log</span>
+          <span class="nav-count warn" id="navApprovalsCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="integrations" type="button">
+          <span class="nav-left">🔗 Google &amp; Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <strong>🛡️ Strict Approval Mode</strong>
+        Every create, edit, completion, reschedule, or delete prepares a proposal and waits for your explicit confirmation before applying.
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="welcomeHeading">Welcome back!</h2>
+          <p id="todaySubheading">Loading today's overview...</p>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-sm icon-btn" id="openNotifsBtn" type="button" title="Notifications & Reminders">
+            🔔 Reminders
+            <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+          </button>
+          <button class="btn btn-sm" id="backupJsonBtn" type="button">⬇ Backup</button>
+          <button class="btn btn-sm" id="restoreJsonBtn" type="button">⬆ Restore</button>
+          <input type="file" id="restoreFileInput" accept=".json" hidden />
+          <button class="btn btn-sm" id="themeBtn" type="button" aria-label="Toggle theme">🌙</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="view-section active" id="view-dashboard">
+          <div id="dashboardOverdueBanner"></div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Tasks</div>
+              <div class="stat-value" id="statTotalTasks">0</div>
+              <div class="stat-sub">Across all categories</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pending Tasks</div>
+              <div class="stat-value" id="statPendingTasks">0</div>
+              <div class="stat-sub" id="statHighPending">0 high priority</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Completed Tasks</div>
+              <div class="stat-value" id="statCompletedTasks">0</div>
+              <div class="stat-sub" id="statCompletionPct">0% completion rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Overdue Tasks</div>
+              <div class="stat-value" id="statOverdueTasks" style="color:var(--danger);">0</div>
+              <div class="stat-sub">Needs immediate review</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Upcoming Events</div>
+              <div class="stat-value" id="statUpcomingEvents">0</div>
+              <div class="stat-sub" id="statPendingApprovalsSub">0 awaiting approval</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">📈 Daily Productivity Overview</h3>
+              <span class="badge cat-Study" id="productivityBadge">0% Complete</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="productivityBar" style="width:0%;"></div>
+            </div>
+            <div id="productivitySummary" style="font-size:0.86rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:16px;"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">📅 Upcoming Calendar Events</h3>
+                <button class="btn btn-sm" data-jump="calendar" type="button">Open Calendar</button>
+              </div>
+              <div class="list-stack" id="dashUpcomingEvents"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">⚡ Priority Focus Tasks</h3>
+                <button class="btn btn-sm" data-jump="tasks" type="button">Manage Tasks</button>
+              </div>
+              <div class="list-stack" id="dashFocusTasks"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TASK MANAGEMENT VIEW -->
+        <section class="view-section" id="view-tasks">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">➕ Propose New Task (Requires Confirmation)</h3>
+              <span class="badge status-pending">Approval Required</span>
+            </div>
+            <form class="form-box" id="taskForm">
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="tTitle">Task Title *</label>
+                  <input id="tTitle" type="text" placeholder="e.g., Complete Java unit 2" required />
+                </div>
+                <div class="field">
+                  <label for="tCategory">Category</label>
+                  <select id="tCategory">
+                    <option value="Study">Study</option>
+                    <option value="Work">Work</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Projects">Projects</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="tPriority">Priority</label>
+                  <select id="tPriority">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="tDate">Due Date</label>
+                  <input id="tDate" type="date" />
+                </div>
+                <div class="field">
+                  <label for="tTime">Due Time</label>
+                  <input id="tTime" type="time" value="18:00" />
+                </div>
+                <div class="field">
+                  <label for="tDesc">Description</label>
+                  <input id="tDesc" type="text" placeholder="Task notes or deliverables" />
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button class="btn btn-primary" type="submit">Prepare Task Proposal</button>
+              </div>
+            </form>
+
+            <div class="filter-row">
+              <select id="fStatus" aria-label="Filter by status">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+              <select id="fCategory" aria-label="Filter by category">
+                <option value="All">All Categories</option>
+                <option value="Study">Study</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+                <option value="Projects">Projects</option>
+              </select>
+              <select id="fPriority" aria-label="Filter by priority">
+                <option value="All">All Priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <input id="fSearch" type="search" placeholder="Search tasks by title or description..." aria-label="Search tasks" />
+            </div>
+
+            <div class="list-stack" id="tasksListContainer"></div>
+          </div>
+        </section>
+
+        <!-- 3. SMART CALENDAR VIEW -->
+        <section class="view-section" id="view-calendar">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="cal-toolbar">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button class="btn btn-sm" id="calPrevBtn" type="button">◀</button>
+                  <button class="btn btn-sm" id="calTodayBtn" type="button">Today</button>
+                  <button class="btn btn-sm" id="calNextBtn" type="button">▶</button>
+                  <strong id="calRangeTitle" style="margin-left:6px;"></strong>
+                </div>
+                <div class="segmented" id="calViewSwitcher">
+                  <button type="button" data-calview="day">Day</button>
+                  <button type="button" data-calview="week">Week</button>
+                  <button type="button" class="active" data-calview="month">Month</button>
+                </div>
+              </div>
+
+              <div id="calendarGridHost"></div>
+            </div>
+
+            <div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3 class="panel-title">🗓️ Propose Calendar Event</h3>
+                  <span class="badge status-pending">Approval Required</span>
+                </div>
+                <form class="form-box" id="eventForm">
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="eTitle">Event Title *</label>
+                      <input id="eTitle" type="text" placeholder="e.g., Java Study Session" required />
+                    </div>
+                    <div class="field">
+                      <label for="eCalendar">Calendar</label>
+                      <select id="eCalendar"></select>
+                    </div>
+                  </div>
+                  <div class="form-grid-3">
+                    <div class="field">
+                      <label for="eDate">Date *</label>
+                      <input id="eDate" type="date" required />
+                    </div>
+                    <div class="field">
+                      <label for="eStart">Start Time *</label>
+                      <input id="eStart" type="time" value="18:00" required />
+                    </div>
+                    <div class="field">
+                      <label for="eEnd">End Time *</label>
+                      <input id="eEnd" type="time" value="19:00" required />
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="eLocation">Location</label>
+                      <input id="eLocation" type="text" placeholder="e.g., Study Room / Google Meet" />
+                    </div>
+                    <div class="field">
+                      <label for="eDesc">Description</label>
+                      <input id="eDesc" type="text" placeholder="Session agenda or notes" />
+                    </div>
+                  </div>
+                  <div id="liveConflictNotice"></div>
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                    <button class="btn btn-sm" id="suggestSlotsBtn" type="button">✨ Find Free Slots</button>
+                    <button class="btn btn-primary" type="submit">Prepare Event Proposal</button>
+                  </div>
+                </form>
+
+                <div id="freeSlotsBox" style="margin-bottom:14px;"></div>
+
+                <div class="panel-header" style="margin-top:8px;">
+                  <h3 class="panel-title" id="selectedDayHeading">Events on Selected Day</h3>
+                  <button class="btn btn-sm" id="exportIcsBtn" type="button">⬇ Export .ics</button>
+                </div>
+                <div class="list-stack" id="selectedDayEvents"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. AI PERSONAL ASSISTANT VIEW -->
+        <section class="view-section" id="view-assistant">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">🤖 AI Personal Assistant</h3>
+                <p style="margin:2px 0 0; font-size:0.83rem; color:var(--text-muted);">
+                  Natural-language commands create structured proposals and wait for your explicit confirmation before changing anything.
+                </p>
+              </div>
+              <span class="badge cat-Projects" id="aiModeBadge">Built-in Smart Parser</span>
+            </div>
+
+            <div class="prompt-chips" id="aiSampleChips">
+              <button class="chip-btn" type="button">Remind me to study Java tomorrow at 6 PM.</button>
+              <button class="chip-btn" type="button">Schedule my project work for Saturday.</button>
+              <button class="chip-btn" type="button">Show my pending tasks.</button>
+              <button class="chip-btn" type="button">What do I have scheduled tomorrow?</button>
+              <button class="chip-btn" type="button">Organize my tasks by priority.</button>
+              <button class="chip-btn" type="button">Find a free time slot for my assignment.</button>
+            </div>
+
+            <div class="chat-box" id="aiChatBox"></div>
+
+            <form id="aiCommandForm" style="display:flex; gap:8px;">
+              <input id="aiInput" type="text" placeholder="Type a command, e.g., 'Remind me to study Java tomorrow at 6 PM.'" style="flex:1; padding:10px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text);" required />
+              <button class="btn btn-primary" type="submit">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5. APPROVALS & AUDIT LOG VIEW -->
+        <section class="view-section" id="view-approvals">
+          <div class="grid-equal">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">⏳ Pending Proposals Queue</h3>
+                <span class="badge status-pending">No change applied yet</span>
+              </div>
+              <div class="list-stack" id="pendingProposalsList"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">📜 Confirmation &amp; Activity Log</h3>
+                <button class="btn btn-sm" id="clearLogBtn" type="button">Clear Log</button>
+              </div>
+              <div class="list-stack" id="auditLogList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. GOOGLE CALENDAR & SETTINGS VIEW -->
+        <section class="view-section" id="view-integrations">
+          <div class="grid-equal">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">🔗 Google Calendar Integration</h3>
+                <span class="badge" id="gcalStatusBadge">Local + Link/ICS Ready</span>
+              </div>
+
+              <div class="alert-banner alert-info">
+                <div>
+                  <strong>Strict Rule:</strong> Reading/checking availability never modifies your calendar. Creating, updating, or deleting on Google Calendar only executes after you approve in the confirmation dialog.
+                </div>
+              </div>
+
+              <form class="form-box" id="gcalConfigForm">
+                <div class="field" style="margin-bottom:10px;">
+                  <label for="gEmail">Google Account Email</label>
+                  <input id="gEmail" type="email" placeholder="you@gmail.com" />
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                  <label for="gDefaultCal">Default Calendar Name</label>
+                  <select id="gDefaultCal"></select>
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                  <label for="gNewCal">Add Custom Calendar Name</label>
+                  <input id="gNewCal" type="text" placeholder="e.g., Semester 5 Studies" />
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                  <label for="gClientId">Google OAuth 2.0 Web Client ID (optional, for live API sync over localhost/HTTPS)</label>
+                  <input id="gClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" />
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+                  <button class="btn btn-sm" id="gcalConnectOAuthBtn" type="button">🔐 Authenticate Google OAuth</button>
+                  <button class="btn btn-sm" id="gcalSyncReadBtn" type="button">🔄 Read Google Events</button>
+                  <button class="btn btn-primary btn-sm" type="submit">Save Google Settings</button>
+                </div>
+              </form>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-sm" id="importIcsTriggerBtn" type="button">📥 Import .ics File (Read Events)</button>
+                <input type="file" id="importIcsInput" accept=".ics" hidden />
+                <button class="btn btn-sm" id="exportAllIcs2Btn" type="button">📤 Export All Events (.ics)</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">🔔 Notification &amp; Assistant Settings</h3>
+              </div>
+              <form class="form-box" id="settingsForm">
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="sReminderMins">Reminder Lead Time</label>
+                    <select id="sReminderMins">
+                      <option value="15">15 minutes before</option>
+                      <option value="30">30 minutes before</option>
+                      <option value="60">1 hour before</option>
+                      <option value="180">3 hours before</option>
+                      <option value="1440">24 hours before</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="sUserName">Display Name</label>
+                    <input id="sUserName" type="text" placeholder="e.g., Manas" />
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <button class="btn btn-sm" id="reqBrowserNotifBtn" type="button">🔔 Enable Desktop Alerts</button>
+                  <button class="btn btn-primary btn-sm" type="submit">Save Preferences</button>
+                </div>
+              </form>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-sm btn-danger-ghost" id="resetSampleDataBtn" type="button">↺ Reset to Sample Data</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Edit Modal (Prepares Proposal -> Requires Confirmation) -->
+  <div class="modal-backdrop" id="editTaskModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Edit Task (Prepares Change Proposal)</h3>
+      <p class="modal-sub">Review your edits, then confirm the change in the approval step.</p>
+      <form id="editTaskForm">
+        <input type="hidden" id="etId" />
+        <div class="field" style="margin-bottom:10px;">
+          <label for="etTitle">Title *</label>
+          <input id="etTitle" type="text" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="etCategory">Category</label>
+            <select id="etCategory">
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Projects">Projects</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="etPriority">Priority</label>
+            <select id="etPriority">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="etDate">Due Date</label>
+            <input id="etDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="etTime">Due Time</label>
+            <input id="etTime" type="time" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="etDesc">Description</label>
+          <input id="etDesc" type="text" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn" id="cancelEditTaskBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Review Update Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Event Edit / Reschedule Modal (Prepares Proposal -> Requires Confirmation) -->
+  <div class="modal-backdrop" id="editEventModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Update / Reschedule Event</h3>
+      <p class="modal-sub">All calendar edits are checked for conflicts and require explicit confirmation.</p>
+      <form id="editEventForm">
+        <input type="hidden" id="eeId" />
+        <div class="field" style="margin-bottom:10px;">
+          <label for="eeTitle">Event Title *</label>
+          <input id="eeTitle" type="text" required />
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="eeDate">Date *</label>
+            <input id="eeDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="eeStart">Start *</label>
+            <input id="eeStart" type="time" required />
+          </div>
+          <div class="field">
+            <label for="eeEnd">End *</label>
+            <input id="eeEnd" type="time" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="eeLocation">Location</label>
+            <input id="eeLocation" type="text" />
+          </div>
+          <div class="field">
+            <label for="eeCalendar">Calendar</label>
+            <select id="eeCalendar"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="eeDesc">Description</label>
+          <input id="eeDesc" type="text" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn" id="cancelEditEventBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Review Change Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- STRICT CONFIRMATION MODAL (Create / Update / Reschedule / Complete) -->
+  <div class="modal-backdrop" id="confirmProposalModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalHeading">
+    <div class="modal">
+      <h3 id="confirmModalHeading">🛡️ Confirm Proposed Change</h3>
+      <p class="modal-sub" id="confirmModalSub">Nothing has been modified yet. Please review every detail below and confirm or cancel.</p>
+      <div id="confirmConflictWarning"></div>
+      <table class="detail-table" id="confirmDetailsTable"></table>
+      <div class="modal-footer">
+        <button class="btn" id="keepPendingBtn" type="button">Save in Pending Queue</button>
+        <button class="btn" id="cancelProposalBtn" type="button">Cancel</button>
+        <button class="btn btn-success" id="confirmProposalBtn" type="button">✓ Confirm &amp; Execute</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEPARATE DELETE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalHeading">
+    <div class="modal" style="border-top: 4px solid var(--danger);">
+      <h3 id="deleteModalHeading" style="color:var(--danger);">⚠️ Confirm Permanent Deletion</h3>
+      <p class="modal-sub">Deletion requires separate explicit confirmation and cannot be undone.</p>
+      <table class="detail-table" id="deleteDetailsTable"></table>
+      <div class="modal-footer">
+        <button class="btn" id="cancelDeleteBtn" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn" type="button">🗑 Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-APP NOTIFICATIONS & REMINDERS MODAL -->
+  <div class="modal-backdrop" id="notificationsModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>🔔 Reminders &amp; Notifications</h3>
+      <p class="modal-sub" id="notifSummarySub">Active task reminders, overdue alerts, and upcoming event notices.</p>
+      <div class="list-stack" id="notificationsList"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="closeNotifsBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "smart_personal_task_assistant_v2";
+      const PRIO_WEIGHT = { High: 0, Medium: 1, Low: 2 };
+
+      function uid(prefix = "id") {
+        return `${prefix}_${Math.random().toString(36).slice(2, 8)}${Date.now().toString(36).slice(-4)}`;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function addDaysISO(baseIso, days) {
+        const [y, m, d] = baseIso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d + days);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      }
+
+      function nextWeekdayISO(targetDayIndex) {
+        const now = new Date();
+        const diff = (targetDayIndex - now.getDay() + 7) % 7 || 7;
+        return addDaysISO(todayISO(), diff);
+      }
+
+      function createDefaultState() {
+        const today = todayISO();
+        const tomorrow = addDaysISO(today, 1);
+        const sat = nextWeekdayISO(6);
+        return {
+          theme: "light",
+          userName: "Manas",
+          reminderMinutes: 60,
+          googleEmail: "manasavalmiki718@gmail.com",
+          googleClientId: "",
+          googleAccessToken: "",
+          geminiKey: "",
+          calendars: ["Primary (Personal)", "Study", "Work", "Projects"],
+          activeCalendar: "Primary (Personal)",
+          tasks: [
+            {
+              id: uid("t"),
+              title: "Complete Java unit 2",
+              description: "Finish OOP polymorphism notes and coding exercises",
+              dueDate: tomorrow,
+              dueTime: "18:00",
+              priority: "High",
+              category: "Study",
+              completed: false
+            },
+            {
+              id: uid("t"),
+              title: "Submit CN assignment",
+              description: "Upload Computer Networks routing protocol report",
+              dueDate: today,
+              dueTime: "21:00",
+              priority: "High",
+              category: "Work",
+              completed: false
+            },
+            {
+              id: uid("t"),
+              title: "Build mini project dashboard",
+              description: "Complete UI modules and integration checklist",
+              dueDate: sat,
+              dueTime: "16:00",
+              priority: "Medium",
+              category: "Projects",
+              completed: false
+            },
+            {
+              id: uid("t"),
+              title: "Evening workout & groceries",
+              description: "45-min run and weekly essentials",
+              dueDate: tomorrow,
+              dueTime: "19:30",
+              priority: "Low",
+              category: "Personal",
+              completed: true
+            }
+          ],
+          events: [
+            {
+              id: uid("e"),
+              title: "Java Study Session",
+              date: tomorrow,
+              startTime: "18:00",
+              endTime: "19:00",
+              description: "Study Java programming",
+              location: "Desk / Study Room",
+              calendar: "Study",
+              googleEventId: ""
+            },
+            {
+              id: uid("e"),
+              title: "Project Architecture Review",
+              date: today,
+              startTime: "17:00",
+              endTime: "18:00",
+              description: "Review milestones and deliverables",
+              location: "Google Meet",
+              calendar: "Projects",
+              googleEventId: ""
+            }
+          ],
+          pendingProposals: [],
+          auditLog: [
+            {
+              id: uid("log"),
+              time: new Date().toLocaleString(),
+              status: "INFO",
+              message: "Assistant initialized with strict confirmation workflow."
+            }
+          ],
+          chatHistory: [
+            {
+              role: "assistant",
+              text: "Hi! I'm your Personal Task Assistant. Ask me to schedule events, create or organize tasks, find free slots, or check your agenda. Every change requires your confirmation before execution."
+            }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let currentView = "dashboard";
+      let calView = "month";
+      let calCursorDate = todayISO();
+      let selectedCalDate = todayISO();
+      let activeProposalId = null;
+      let activeDeleteTarget = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          return { ...createDefaultState(), ...JSON.parse(raw) };
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 3000);
+      }
+
+      function addLog(status, message) {
+        state.auditLog.unshift({
+          id: uid("log"),
+          time: new Date().toLocaleString(),
+          status,
+          message
+        });
+        state.auditLog = state.auditLog.slice(0, 60);
+      }
+
+      function formatDatePretty(iso) {
+        if (!iso) return "No date";
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function formatTime12(hhmm) {
+        if (!hhmm) return "";
+        const [h, m] = hhmm.split(":").map(Number);
+        const ampm = h >= 12 ? "PM" : "AM";
+        return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${ampm}`;
+      }
+
+      function timeToMinutes(hhmm) {
+        if (!hhmm) return 0;
+        const [h, m] = hhmm.split(":").map(Number);
+        return h * 60 + m;
+      }
+
+      function minutesToTime(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      function isTaskOverdue(task) {
+        if (task.completed || !task.dueDate) return false;
+        const now = new Date();
+        const [y, m, d] = task.dueDate.split("-").map(Number);
+        const [hh, mm] = (task.dueTime || "23:59").split(":").map(Number);
+        const due = new Date(y, m - 1, d, hh, mm, 0);
+        return due.getTime() < now.getTime();
+      }
+
+      function findEventConflicts(date, startTime, endTime, excludeId = null) {
+        const s1 = timeToMinutes(startTime);
+        const e1 = timeToMinutes(endTime);
+        if (e1 <= s1) return [];
+        return state.events.filter(ev => {
+          if (ev.id === excludeId || ev.date !== date) return false;
+          const s2 = timeToMinutes(ev.startTime);
+          const e2 = timeToMinutes(ev.endTime);
+          return s1 < e2 && e1 > s2;
+        });
+      }
+
+      function findFreeSlots(date, durationMins = 60) {
+        const dayStart = 8 * 60;
+        const dayEnd = 22 * 60;
+        const dayEvents = state.events
+          .filter(e => e.date === date)
+          .map(e => ({ s: timeToMinutes(e.startTime), e: timeToMinutes(e.endTime) }))
+          .sort((a, b) => a.s - b.s);
+
+        const slots = [];
+        let cursor = dayStart;
+        for (const ev of dayEvents) {
+          if (ev.s - cursor >= durationMins) {
+            slots.push({ start: minutesToTime(cursor), end: minutesToTime(cursor + durationMins) });
+          }
+          if (ev.e > cursor) cursor = ev.e;
+        }
+        if (dayEnd - cursor >= durationMins) {
+          slots.push({ start: minutesToTime(cursor), end: minutesToTime(cursor + durationMins) });
+        }
+        return slots.slice(0, 5);
+      }
+
+      function buildGoogleCalUrl(ev) {
+        const d = ev.date.replace(/-/g, "");
+        const s = ev.startTime.replace(":", "") + "00";
+        const e = ev.endTime.replace(":", "") + "00";
+        const params = new URLSearchParams({
+          action: "TEMPLATE",
+          text: ev.title,
+          dates: `${d}T${s}/${d}T${e}`,
+          details: `${ev.description || ""}\n[Calendar: ${ev.calendar}]`.trim(),
+          location: ev.location || ""
+        });
+        return `https://calendar.google.com/calendar/render?${params.toString()}`;
+      }
+
+      function buildIcs(eventsList) {
+        const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Personal Task Assistant//EN"];
+        eventsList.forEach(ev => {
+          const d = ev.date.replace(/-/g, "");
+          const s = ev.startTime.replace(":", "") + "00";
+          const e = ev.endTime.replace(":", "") + "00";
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${ev.id}@task-assistant`,
+            `DTSTART:${d}T${s}`,
+            `DTEND:${d}T${e}`,
+            `SUMMARY:${ev.title}`,
+            `LOCATION:${ev.location || ""}`,
+            `DESCRIPTION:${(ev.description || "").replace(/\n/g, "\\n")}`,
+            "END:VEVENT"
+          );
+        });
+        lines.push("END:VCALENDAR");
+        return lines.join("\r\n");
+      }
+
+      function downloadFile(name, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // =========================================================
+      // STRICT CONFIRMATION WORKFLOW (SECTION 5)
+      // =========================================================
+      function stageAndConfirmProposal(proposal) {
+        proposal.id = proposal.id || uid("prop");
+        proposal.createdAt = new Date().toLocaleTimeString();
+        if (!state.pendingProposals.some(p => p.id === proposal.id)) {
+          state.pendingProposals.unshift(proposal);
+        }
+        saveState();
+        renderAll();
+        openProposalModal(proposal.id);
+      }
+
+      function openProposalModal(proposalId) {
+        const p = state.pendingProposals.find(x => x.id === proposalId);
+        if (!p) return;
+        activeProposalId = proposalId;
+
+        const headingMap = {
+          create_task: "🛡️ Confirm New Task",
+          update_task: "🛡️ Confirm Task Update",
+          toggle_task: "🛡️ Confirm Task Status Change",
+          create_event: "🛡️ Confirm New Calendar Event",
+          update_event: "🛡️ Confirm Event Reschedule / Update"
+        };
+
+        document.getElementById("confirmModalHeading").textContent = headingMap[p.type] || "🛡️ Confirm Proposed Change";
+
+        const conflictEl = document.getElementById("confirmConflictWarning");
+        conflictEl.innerHTML = "";
+
+        const rows = [];
+        rows.push(["Action", `<strong>${esc(p.summary)}</strong>`]);
+
+        if (p.type.includes("task")) {
+          const d = p.payload;
+          rows.push(["Title", esc(d.title)]);
+          rows.push(["Category", `<span class="badge cat-${esc(d.category)}">${esc(d.category)}</span>`]);
+          rows.push(["Priority", `<span class="badge prio-${esc(d.priority)}">${esc(d.priority)}</span>`]);
+          rows.push(["Due", `${esc(formatDatePretty(d.dueDate))} ${d.dueTime ? "at " + esc(formatTime12(d.dueTime)) : ""}`]);
+          rows.push(["Description", esc(d.description || "—")]);
+          if (p.type === "toggle_task") {
+            rows.push(["New Status", d.completed ? "Completed ✅" : "Pending ⏳"]);
+          }
+        } else if (p.type.includes("event")) {
+          const d = p.payload;
+          const conflicts = findEventConflicts(d.date, d.startTime, d.endTime, d.id || null);
+          if (conflicts.length) {
+            const slots = findFreeSlots(d.date, Math.max(30, timeToMinutes(d.endTime) - timeToMinutes(d.startTime)));
+            conflictEl.innerHTML = `
+              <div class="alert-banner alert-danger" style="flex-direction:column; align-items:flex-start;">
+                <div><strong>⚠️ Scheduling Conflict Detected:</strong> Overlaps with ${conflicts.map(c => `"${esc(c.title)}" (${esc(formatTime12(c.startTime))}–${esc(formatTime12(c.endTime))})`).join(", ")}.</div>
+                ${slots.length ? `<div style="margin-top:4px;">Suggested free slots: ${slots.slice(0, 3).map(s => `${formatTime12(s.start)}–${formatTime12(s.end)}`).join(" · ")}</div>` : ""}
+              </div>
+            `;
+          }
+          rows.push(["Event Title", esc(d.title)]);
+          rows.push(["Date", esc(formatDatePretty(d.date))]);
+          rows.push(["Time", `${esc(formatTime12(d.startTime))} – ${esc(formatTime12(d.endTime))}`]);
+          rows.push(["Location", esc(d.location || "—")]);
+          rows.push(["Calendar", esc(d.calendar || state.activeCalendar)]);
+          rows.push(["Description", esc(d.description || "—")]);
+        }
+
+        document.getElementById("confirmDetailsTable").innerHTML = rows
+          .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
+          .join("");
+
+        document.getElementById("confirmProposalModal").classList.add("open");
+      }
+
+      async function executeProposal(proposalId) {
+        const idx = state.pendingProposals.findIndex(x => x.id === proposalId);
+        if (idx === -1) return;
+        const p = state.pendingProposals[idx];
+
+        try {
+          if (p.type === "create_task") {
+            state.tasks.unshift({ ...p.payload, id: uid("t"), completed: false });
+          } else if (p.type === "update_task") {
+            const tIdx = state.tasks.findIndex(t => t.id === p.payload.id);
+            if (tIdx === -1) throw new Error("Target task no longer exists.");
+            state.tasks[tIdx] = { ...state.tasks[tIdx], ...p.payload };
+          } else if (p.type === "toggle_task") {
+            const t = state.tasks.find(t => t.id === p.payload.id);
+            if (!t) throw new Error("Target task no longer exists.");
+            t.completed = p.payload.completed;
+          } else if (p.type === "create_event") {
+            if (timeToMinutes(p.payload.endTime) <= timeToMinutes(p.payload.startTime)) {
+              throw new Error("End time must be after start time.");
+            }
+            const newEv = { ...p.payload, id: uid("e"), googleEventId: "" };
+            if (state.googleAccessToken) {
+              const gId = await syncGoogleCreateEvent(newEv);
+              if (gId) newEv.googleEventId = gId;
+            }
+            state.events.push(newEv);
+          } else if (p.type === "update_event") {
+            if (timeToMinutes(p.payload.endTime) <= timeToMinutes(p.payload.startTime)) {
+              throw new Error("End time must be after start time.");
+            }
+            const eIdx = state.events.findIndex(e => e.id === p.payload.id);
+            if (eIdx === -1) throw new Error("Target event no longer exists.");
+            const updatedEv = { ...state.events[eIdx], ...p.payload };
+            if (state.googleAccessToken && updatedEv.googleEventId) {
+              await syncGoogleUpdateEvent(updatedEv);
+            }
+            state.events[eIdx] = updatedEv;
+          }
+
+          state.pendingProposals.splice(idx, 1);
+          addLog("CONFIRMED", `${p.summary}: "${p.payload.title}"`);
+          saveState();
+          closeProposalModal();
+          renderAll();
+          showToast(`✅ Confirmed & applied: ${p.payload.title}`);
+        } catch (err) {
+          addLog("FAILED", `${p.summary} failed: ${err.message}`);
+          saveState();
+          renderAll();
+          showToast(`❌ Failed: ${err.message}`);
+        }
+      }
+
+      function cancelProposal(proposalId) {
+        const idx = state.pendingProposals.findIndex(x => x.id === proposalId);
+        if (idx !== -1) {
+          const p = state.pendingProposals[idx];
+          state.pendingProposals.splice(idx, 1);
+          addLog("CANCELLED", `Cancelled ${p.summary}: "${p.payload.title}"`);
+          saveState();
+        }
+        closeProposalModal();
+        renderAll();
+        showToast("Cancelled — no changes made.");
+      }
+
+      function closeProposalModal() {
+        activeProposalId = null;
+        document.getElementById("confirmProposalModal").classList.remove("open");
+      }
+
+      // Separate Deletion Confirmation
+      function requestDeleteConfirmation(kind, itemId) {
+        const item = kind === "task"
+          ? state.tasks.find(t => t.id === itemId)
+          : state.events.find(e => e.id === itemId);
+        if (!item) return;
+
+        activeDeleteTarget = { kind, itemId };
+        const rows = kind === "task"
+          ? [
+              ["Item Type", "Task"],
+              ["Title", `<strong>${esc(item.title)}</strong>`],
+              ["Category / Priority", `${esc(item.category)} · ${esc(item.priority)}`],
+              ["Due", `${esc(formatDatePretty(item.dueDate))} ${item.dueTime ? esc(formatTime12(item.dueTime)) : ""}`]
+            ]
+          : [
+              ["Item Type", "Calendar Event"],
+              ["Title", `<strong>${esc(item.title)}</strong>`],
+              ["Date & Time", `${esc(formatDatePretty(item.date))} · ${esc(formatTime12(item.startTime))} – ${esc(formatTime12(item.endTime))}`],
+              ["Calendar", esc(item.calendar)]
+            ];
+
+        document.getElementById("deleteDetailsTable").innerHTML = rows
+          .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
+          .join("");
+        document.getElementById("deleteConfirmModal").classList.add("open");
+      }
+
+      async function executeConfirmedDeletion() {
+        if (!activeDeleteTarget) return;
+        const { kind, itemId } = activeDeleteTarget;
+        try {
+          if (kind === "task") {
+            const t = state.tasks.find(x => x.id === itemId);
+            state.tasks = state.tasks.filter(x => x.id !== itemId);
+            addLog("DELETED", `Deleted task "${t?.title || itemId}"`);
+            showToast("🗑 Task deleted.");
+          } else {
+            const ev = state.events.find(x => x.id === itemId);
+            if (ev?.googleEventId && state.googleAccessToken) {
+              await syncGoogleDeleteEvent(ev.googleEventId);
+            }
+            state.events = state.events.filter(x => x.id !== itemId);
+            addLog("DELETED", `Deleted calendar event "${ev?.title || itemId}"`);
+            showToast("🗑 Calendar event deleted.");
+          }
+          saveState();
+        } catch (err) {
+          addLog("FAILED", `Deletion failed: ${err.message}`);
+          showToast(`❌ Delete failed: ${err.message}`);
+        }
+        activeDeleteTarget = null;
+        document.getElementById("deleteConfirmModal").classList.remove("open");
+        renderAll();
+      }
+
+      // =========================================================
+      // AI PERSONAL ASSISTANT NLP (SECTION 4)
+      // =========================================================
+      function extractDateFromText(text) {
+        const lower = text.toLowerCase();
+        if (lower.includes("today")) return todayISO();
+        if (lower.includes("tomorrow")) return addDaysISO(todayISO(), 1);
+        const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+        for (let i = 0; i < days.length; i++) {
+          if (lower.includes(days[i])) return nextWeekdayISO(i);
+        }
+        const isoMatch = lower.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+        if (isoMatch) return isoMatch[1];
+        return addDaysISO(todayISO(), 1);
+      }
+
+      function extractTimeFromText(text) {
+        const m = text.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+        if (m) {
+          let h = parseInt(m[1], 10);
+          const min = parseInt(m[2] || "0", 10);
+          const ap = m[3].toLowerCase();
+          if (ap === "pm" && h < 12) h += 12;
+          if (ap === "am" && h === 12) h = 0;
+          return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+        }
+        const m24 = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+        if (m24) return `${String(parseInt(m24[1], 10)).padStart(2, "0")}:${m24[2]}`;
+        return null;
+      }
+
+      function inferCategory(text) {
+        const l = text.toLowerCase();
+        if (/\b(study|java|exam|unit|lecture|read|assignment|homework)\b/.test(l)) return "Study";
+        if (/\b(project|mini project|repo|build|code|prototype)\b/.test(l)) return "Projects";
+        if (/\b(work|meeting|client|office|report|cn|submit)\b/.test(l)) return "Work";
+        return "Personal";
+      }
+
+      function inferPriority(text) {
+        const l = text.toLowerCase();
+        if (/\b(urgent|asap|high|important|exam|deadline)\b/.test(l)) return "High";
+        if (/\b(low|later|whenever)\b/.test(l)) return "Low";
+        return "Medium";
+      }
+
+      async function handleAICommand(rawInput) {
+        const text = rawInput.trim();
+        if (!text) return;
+        state.chatHistory.push({ role: "user", text });
+
+        const lower = text.toLowerCase();
+        let reply = { role: "assistant", text: "" };
+
+        // Read-only queries (safe without confirmation)
+        if (/show.*pending.*task|list.*pending|pending tasks/.test(lower)) {
+          const pending = state.tasks.filter(t => !t.completed);
+          reply.text = pending.length
+            ? `You have ${pending.length} pending task(s):\n` + pending.map(t => `• [${t.priority}] ${t.title} (${t.category}, due ${formatDatePretty(t.dueDate)})`).join("\n")
+            : "You have no pending tasks right now!";
+        } else if (/what do i have scheduled|schedule.*(today|tomorrow|saturday|monday|tuesday|wednesday|thursday|friday|sunday)/.test(lower)) {
+          const targetDate = extractDateFromText(text);
+          const evs = state.events.filter(e => e.date === targetDate).sort((a, b) => a.startTime.localeCompare(b.startTime));
+          reply.text = evs.length
+            ? `Schedule for ${formatDatePretty(targetDate)}:\n` + evs.map(e => `• ${formatTime12(e.startTime)}–${formatTime12(e.endTime)}: ${e.title} (${e.calendar})`).join("\n")
+            : `No calendar events scheduled for ${formatDatePretty(targetDate)}.`;
+        } else if (/organize.*priority|sort.*priority|tasks by priority/.test(lower)) {
+          const sorted = [...state.tasks].filter(t => !t.completed).sort((a, b) => PRIO_WEIGHT[a.priority] - PRIO_WEIGHT[b.priority]);
+          reply.text = sorted.length
+            ? "Pending tasks organized by priority:\n" + sorted.map(t => `• ${t.priority}: ${t.title} (${t.category})`).join("\n")
+            : "All tasks are completed!";
+        } else if (/free.*slot|available.*slot|find.*time/.test(lower)) {
+          const targetDate = lower.includes("today") || lower.includes("tomorrow") || /monday|tuesday|wednesday|thursday|friday|saturday|sunday/.test(lower)
+            ? extractDateFromText(text)
+            : todayISO();
+          const slots = findFreeSlots(targetDate, 60);
+          reply.text = slots.length
+            ? `Available 1-hour time slots on ${formatDatePretty(targetDate)}:\n` + slots.map(s => `• ${formatTime12(s.start)} – ${formatTime12(s.end)}`).join("\n") + "\n\nWould you like me to prepare an event for one of these slots?"
+            : `No 1-hour free slots found between 8 AM and 10 PM on ${formatDatePretty(targetDate)}.`;
+        } else if (/schedule|book|session|meeting|calendar|event/.test(lower)) {
+          // Prepare Calendar Event Proposal
+          const date = extractDateFromText(text);
+          const parsedTime = extractTimeFromText(text);
+          const slots = findFreeSlots(date, 60);
+          const startTime = parsedTime || (slots[0]?.start || "10:00");
+          const endTime = minutesToTime(timeToMinutes(startTime) + 60);
+          const cleanedTitle = text
+            .replace(/^(schedule|create|add|book)\s+(a|an|my)?\s*/i, "")
+            .replace(/\b(for|on|at|today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}(:\d{2})?\s*(am|pm))\b/gi, "")
+            .replace(/\s+/g, " ")
+            .trim() || "Scheduled Work Session";
+
+          const title = cleanedTitle.charAt(0).toUpperCase() + cleanedTitle.slice(1);
+          const conflicts = findEventConflicts(date, startTime, endTime);
+          const prop = {
+            id: uid("prop"),
+            type: "create_event",
+            summary: "Create Calendar Event (AI Proposal)",
+            payload: {
+              title,
+              date,
+              startTime,
+              endTime,
+              description: `Prepared from command: "${text}"`,
+              location: "TBD",
+              calendar: inferCategory(text) === "Personal" ? state.activeCalendar : inferCategory(text)
+            }
+          };
+          state.pendingProposals.unshift(prop);
+          reply.text = `I prepared a calendar event proposal for "${title}" on ${formatDatePretty(date)} from ${formatTime12(startTime)} to ${formatTime12(endTime)}.${conflicts.length ? " ⚠️ Note: There is a scheduling conflict—please review before confirming." : " Please confirm to add it to your calendar."}`;
+          reply.proposalId = prop.id;
+          state.chatHistory.push(reply);
+          saveState();
+          renderAll();
+          openProposalModal(prop.id);
+          return;
+        } else {
+          // Prepare Task Proposal (e.g., "Remind me to study Java tomorrow at 6 PM.")
+          const date = extractDateFromText(text);
+          const dueTime = extractTimeFromText(text) || "18:00";
+          const cleaned = text
+            .replace(/^(remind me to|add task to|create task to|todo:?|task:?)\s*/i, "")
+            .replace(/\b(today|tomorrow|on\s+\w+|at\s+\d{1,2}(:\d{2})?\s*(am|pm)?)\b/gi, "")
+            .replace(/[.\s]+$/, "")
+            .trim() || text;
+          const title = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+          const prop = {
+            id: uid("prop"),
+            type: "create_task",
+            summary: "Create Task (AI Proposal)",
+            payload: {
+              title,
+              description: `Created via AI Assistant`,
+              dueDate: date,
+              dueTime,
+              priority: inferPriority(text),
+              category: inferCategory(text)
+            }
+          };
+          state.pendingProposals.unshift(prop);
+          reply.text = `I prepared a task proposal: "${title}" (${prop.payload.category}, ${prop.payload.priority} priority, due ${formatDatePretty(date)} at ${formatTime12(dueTime)}). Confirm to add it.`;
+          reply.proposalId = prop.id;
+          state.chatHistory.push(reply);
+          saveState();
+          renderAll();
+          openProposalModal(prop.id);
+          return;
+        }
+
+        state.chatHistory.push(reply);
+        saveState();
+        renderAll();
+      }
+
+      // =========================================================
+      // NOTIFICATIONS & REMINDERS (SECTION 6)
+      // =========================================================
+      function computeNotifications() {
+        const now = Date.now();
+        const leadMs = (Number(state.reminderMinutes) || 60) * 60 * 1000;
+        const list = [];
+
+        state.tasks.forEach(t => {
+          if (t.completed || !t.dueDate) return;
+          const [y, m, d] = t.dueDate.split("-").map(Number);
+          const [hh, mm] = (t.dueTime || "23:59").split(":").map(Number);
+          const dueMs = new Date(y, m - 1, d, hh, mm, 0).getTime();
+          if (dueMs < now) {
+            list.push({
+              kind: "overdue",
+              badge: "Overdue Task",
+              cls: "status-overdue",
+              title: t.title,
+              detail: `Was due ${formatDatePretty(t.dueDate)} at ${formatTime12(t.dueTime || "23:59")}`
+            });
+          } else if (dueMs - now <= leadMs) {
+            list.push({
+              kind: "task_due",
+              badge: "Upcoming Task",
+              cls: "status-pending",
+              title: t.title,
+              detail: `Due soon: ${formatDatePretty(t.dueDate)} at ${formatTime12(t.dueTime || "23:59")}`
+            });
+          }
+        });
+
+        state.events.forEach(ev => {
+          const [y, m, d] = ev.date.split("-").map(Number);
+          const [hh, mm] = ev.startTime.split(":").map(Number);
+          const startMs = new Date(y, m - 1, d, hh, mm, 0).getTime();
+          if (startMs >= now && startMs - now <= leadMs) {
+            list.push({
+              kind: "event",
+              badge: "Event Reminder",
+              cls: "cat-Study",
+              title: ev.title,
+              detail: `Starts ${formatDatePretty(ev.date)} at ${formatTime12(ev.startTime)} (${ev.location || ev.calendar})`
+            });
+          }
+        });
+
+        return list;
+      }
+
+      // =========================================================
+      // GOOGLE CALENDAR LIVE API SYNC (OPTIONAL OAUTH) + ICS
+      // =========================================================
+      async function gcalFetch(url, options = {}) {
+        const res = await fetch(url, {
+          ...options,
+          headers: {
+            Authorization: `Bearer ${state.googleAccessToken}`,
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+          }
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`Google Calendar API (${res.status}): ${txt.slice(0, 120)}`);
+        }
+        return res.status === 204 ? null : res.json();
+      }
+
+      async function syncGoogleCreateEvent(ev) {
+        const data = await gcalFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
+          method: "POST",
+          body: JSON.stringify({
+            summary: ev.title,
+            location: ev.location || "",
+            description: ev.description || "",
+            start: { dateTime: `${ev.date}T${ev.startTime}:00`, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+            end: { dateTime: `${ev.date}T${ev.endTime}:00`, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+          })
+        });
+        return data?.id || "";
+      }
+
+      async function syncGoogleUpdateEvent(ev) {
+        await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(ev.googleEventId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            summary: ev.title,
+            location: ev.location || "",
+            description: ev.description || "",
+            start: { dateTime: `${ev.date}T${ev.startTime}:00`, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+            end: { dateTime: `${ev.date}T${ev.endTime}:00`, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+          })
+        });
+      }
+
+      async function syncGoogleDeleteEvent(googleEventId) {
+        await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(googleEventId)}`, {
+          method: "DELETE"
+        });
+      }
+
+      function loadGoogleGisAndAuth() {
+        if (!state.googleClientId) {
+          showToast("Enter your Google OAuth Web Client ID first.");
+          return;
+        }
+        const runAuth = () => {
+          const client = window.google.accounts.oauth2.initTokenClient({
+            client_id: state.googleClientId,
+            scope: "https://www.googleapis.com/auth/calendar",
+            callback: resp => {
+              if (resp.access_token) {
+                state.googleAccessToken = resp.access_token;
+                addLog("CONFIRMED", "Authenticated Google Calendar OAuth session.");
+                saveState();
+                renderAll();
+                showToast("✅ Google Calendar OAuth connected!");
+              }
+            }
+          });
+          client.requestAccessToken();
+        };
+
+        if (window.google?.accounts?.oauth2) {
+          runAuth();
+        } else {
+          const s = document.createElement("script");
+          s.src = "https://accounts.google.com/gsi/client";
+          s.onload = runAuth;
+          s.onerror = () => showToast("Could not load Google Identity Services (check network/HTTPS).");
+          document.head.appendChild(s);
+        }
+      }
+
+      async function readGoogleEvents() {
+        if (!state.googleAccessToken) {
+          showToast("Authenticate Google OAuth first, or import an .ics file.");
+          return;
+        }
+        try {
+          const timeMin = new Date().toISOString();
+          const data = await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=25&timeMin=${encodeURIComponent(timeMin)}`);
+          let imported = 0;
+          for (const item of (data.items || [])) {
+            const startDT = item.start?.dateTime || "";
+            const endDT = item.end?.dateTime || "";
+            if (!startDT || !endDT) continue;
+            const date = startDT.slice(0, 10);
+            const startTime = startDT.slice(11, 16);
+            const endTime = endDT.slice(11, 16);
+            if (!state.events.some(e => e.googleEventId === item.id)) {
+              state.events.push({
+                id: uid("e"),
+                title: item.summary || "Google Calendar Event",
+                date,
+                startTime,
+                endTime,
+                description: item.description || "",
+                location: item.location || "",
+                calendar: state.activeCalendar,
+                googleEventId: item.id
+              });
+              imported++;
+            }
+          }
+          addLog("INFO", `Synchronized ${imported} event(s) from Google Calendar.`);
+          saveState();
+          renderAll();
+          showToast(`🔄 Synced ${imported} Google Calendar event(s).`);
+        } catch (err) {
+          showToast(`❌ ${err.message}`);
+        }
+      }
+
+      // =========================================================
+      // RENDERING
+      // =========================================================
+      function renderAll() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+
+        // Greeting & Date
+        const hr = new Date().getHours();
+        const greet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+        document.getElementById("welcomeHeading").textContent = `${greet}, ${state.userName || "Friend"}!`;
+        document.getElementById("todaySubheading").textContent = `${new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · Active Calendar: ${state.activeCalendar}`;
+
+        // Nav counts
+        const pendingTasks = state.tasks.filter(t => !t.completed);
+        const completedTasks = state.tasks.filter(t => t.completed);
+        const overdueTasks = state.tasks.filter(isTaskOverdue);
+        document.getElementById("navPendingTasks").textContent = pendingTasks.length;
+        document.getElementById("navEventsCount").textContent = state.events.length;
+        const appCountEl = document.getElementById("navApprovalsCount");
+        appCountEl.textContent = state.pendingProposals.length;
+        appCountEl.className = `nav-count ${state.pendingProposals.length ? "warn" : ""}`;
+
+        // Reminders badge
+        const notifs = computeNotifications();
+        const badge = document.getElementById("notifBadge");
+        badge.textContent = notifs.length;
+        badge.style.display = notifs.length ? "grid" : "none";
+
+        // Populate calendar dropdowns
+        const calOpts = state.calendars.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+        ["eCalendar", "eeCalendar", "gDefaultCal"].forEach(id => {
+          const sel = document.getElementById(id);
+          if (sel) {
+            sel.innerHTML = calOpts;
+            sel.value = state.activeCalendar;
+          }
+        });
+
+        renderDashboard(pendingTasks, completedTasks, overdueTasks);
+        renderTasksView();
+        renderCalendarView();
+        renderAIAssistant();
+        renderApprovalsAndLog();
+        renderSettings();
+      }
+
+      function renderDashboard(pendingTasks, completedTasks, overdueTasks) {
+        const total = state.tasks.length;
+        const pct = total ? Math.round((completedTasks.length / total) * 100) : 0;
+        const upcoming = [...state.events]
+          .filter(e => e.date >= todayISO())
+          .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+
+        document.getElementById("statTotalTasks").textContent = total;
+        document.getElementById("statPendingTasks").textContent = pendingTasks.length;
+        document.getElementById("statHighPending").textContent = `${pendingTasks.filter(t => t.priority === "High").length} high priority`;
+        document.getElementById("statCompletedTasks").textContent = completedTasks.length;
+        document.getElementById("statCompletionPct").textContent = `${pct}% completion rate`;
+        document.getElementById("statOverdueTasks").textContent = overdueTasks.length;
+        document.getElementById("statUpcomingEvents").textContent = upcoming.length;
+        document.getElementById("statPendingApprovalsSub").textContent = `${state.pendingProposals.length} awaiting approval`;
+
+        document.getElementById("productivityBadge").textContent = `${pct}% Complete`;
+        document.getElementById("productivityBar").style.width = `${pct}%`;
+
+        const todayEvCount = state.events.filter(e => e.date === todayISO()).length;
+        const freeToday = findFreeSlots(todayISO(), 60).length;
+        document.getElementById("productivitySummary").innerHTML = `
+          <span>✅ <strong>${completedTasks.length}</strong> of <strong>${total}</strong> tasks done</span>
+          <span>📅 <strong>${todayEvCount}</strong> event(s) today</span>
+          <span>✨ <strong>${freeToday}</strong> open 1-hr slots today</span>
+          <span>⏳ <strong>${state.pendingProposals.length}</strong> proposal(s) awaiting your approval</span>
+        `;
+
+        const overdueBanner = document.getElementById("dashboardOverdueBanner");
+        overdueBanner.innerHTML = overdueTasks.length
+          ? `<div class="alert-banner alert-danger"><span>⚠️ You have <strong>${overdueTasks.length}</strong> overdue task(s): ${overdueTasks.map(t => esc(t.title)).join(", ")}.</span><button class="btn btn-sm" data-jump="tasks" type="button">Review Tasks</button></div>`
+          : "";
+
+        const upEl = document.getElementById("dashUpcomingEvents");
+        upEl.innerHTML = upcoming.length
+          ? upcoming.slice(0, 4).map(ev => `
+              <div class="item-card approved-card">
+                <div>
+                  <div class="item-title">${esc(ev.title)}</div>
+                  <div class="item-meta">
+                    <span>📅 ${esc(formatDatePretty(ev.date))}</span>
+                    <span>🕒 ${esc(formatTime12(ev.startTime))} – ${esc(formatTime12(ev.endTime))}</span>
+                    ${ev.location ? `<span>📍 ${esc(ev.location)}</span>` : ""}
+                  </div>
+                </div>
+                <a class="btn btn-sm" href="${esc(buildGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer">↗ Google Cal</a>
+              </div>
+            `).join("")
+          : `<div class="empty-state">No upcoming events scheduled.</div>`;
+
+        const focus = [...pendingTasks].sort((a, b) => PRIO_WEIGHT[a.priority] - PRIO_WEIGHT[b.priority]).slice(0, 4);
+        const focusEl = document.getElementById("dashFocusTasks");
+        focusEl.innerHTML = focus.length
+          ? focus.map(t => `
+              <div class="item-card ${isTaskOverdue(t) ? "overdue-card" : ""}">
+                <div>
+                  <div class="item-title">${esc(t.title)}</div>
+                  <div class="item-meta">
+                    <span class="badge cat-${esc(t.category)}">${esc(t.category)}</span>
+                    <span class="badge prio-${esc(t.priority)}">${esc(t.priority)}</span>
+                    ${isTaskOverdue(t) ? `<span class="badge status-overdue">Overdue</span>` : ""}
+                    ${t.dueDate ? `<span>📅 ${esc(formatDatePretty(t.dueDate))}</span>` : ""}
+                  </div>
+                </div>
+                <button class="btn btn-sm" data-task-toggle="${t.id}" type="button">✓ Complete</button>
+              </div>
+            `).join("")
+          : `<div class="empty-state">All tasks completed!</div>`;
+      }
+
+      function renderTasksView() {
+        const fs = document.getElementById("fStatus").value;
+        const fc = document.getElementById("fCategory").value;
+        const fp = document.getElementById("fPriority").value;
+        const fq = document.getElementById("fSearch").value.trim().toLowerCase();
+
+        const filtered = state.tasks.filter(t => {
+          const overdue = isTaskOverdue(t);
+          if (fs === "Pending" && t.completed) return false;
+          if (fs === "Completed" && !t.completed) return false;
+          if (fs === "Overdue" && !overdue) return false;
+          if (fc !== "All" && t.category !== fc) return false;
+          if (fp !== "All" && t.priority !== fp) return false;
+          if (fq && !t.title.toLowerCase().includes(fq) && !(t.description || "").toLowerCase().includes(fq)) return false;
+          return true;
+        }).sort((a, b) => {
+          if (a.completed !== b.completed) return a.completed ? 1 : -1;
+          return PRIO_WEIGHT[a.priority] - PRIO_WEIGHT[b.priority];
+        });
+
+        const host = document.getElementById("tasksListContainer");
+        host.innerHTML = filtered.length
+          ? filtered.map(t => {
+              const overdue = isTaskOverdue(t);
+              return `
+                <article class="item-card ${t.completed ? "done" : ""} ${overdue ? "overdue-card" : ""}">
+                  <div style="flex:1; min-width:0;">
+                    <div class="item-title">${esc(t.title)}</div>
+                    ${t.description ? `<div class="item-desc">${esc(t.description)}</div>` : ""}
+                    <div class="item-meta">
+                      <span class="badge cat-${esc(t.category)}">${esc(t.category)}</span>
+                      <span class="badge prio-${esc(t.priority)}">${esc(t.priority)}</span>
+                      ${overdue ? `<span class="badge status-overdue">Overdue</span>` : ""}
+                      ${t.completed ? `<span class="badge status-approved">Completed</span>` : ""}
+                      ${t.dueDate ? `<span>📅 ${esc(formatDatePretty(t.dueDate))} ${t.dueTime ? "at " + esc(formatTime12(t.dueTime)) : ""}</span>` : ""}
+                    </div>
+                  </div>
+                  <div class="item-actions">
+                    <button class="btn btn-sm" data-task-toggle="${t.id}" type="button">${t.completed ? "↺ Reopen" : "✓ Done"}</button>
+                    <button class="btn btn-sm" data-task-schedule="${t.id}" type="button">📅 Schedule</button>
+                    <button class="btn btn-sm" data-task-edit="${t.id}" type="button">✎ Edit</button>
+                    <button class="btn btn-sm btn-danger-ghost" data-task-delete="${t.id}" type="button">🗑</button>
+                  </div>
+                </article>
+              `;
+            }).join("")
+          : `<div class="empty-state">No tasks match your filters.</div>`;
+      }
+
+      function renderCalendarView() {
+        const host = document.getElementById("calendarGridHost");
+        const [cy, cm, cd] = calCursorDate.split("-").map(Number);
+        const cursorDt = new Date(cy, cm - 1, cd);
+
+        if (calView === "month") {
+          document.getElementById("calRangeTitle").textContent = cursorDt.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+          const firstDay = new Date(cy, cm - 1, 1);
+          const startOffset = firstDay.getDay();
+          const startDt = new Date(cy, cm - 1, 1 - startOffset);
+          const headers = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+            .map(h => `<div class="month-head">${h}</div>`).join("");
+
+          let cells = "";
+          for (let i = 0; i < 42; i++) {
+            const d = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + i);
+            const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            const dayEvs = state.events.filter(e => e.date === iso).sort((a, b) => a.startTime.localeCompare(b.startTime));
+            const classes = [
+              "day-cell",
+              d.getMonth() !== (cm - 1) ? "other-month" : "",
+              iso === todayISO() ? "today" : "",
+              iso === selectedCalDate ? "selected" : ""
+            ].filter(Boolean).join(" ");
+
+            cells += `
+              <div class="${classes}" data-cal-day="${iso}">
+                <div class="day-num"><span>${d.getDate()}</span>${dayEvs.length ? `<span style="font-size:0.7rem;color:var(--text-muted);">${dayEvs.length}</span>` : ""}</div>
+                ${dayEvs.slice(0, 2).map(ev => {
+                  const hasConflict = findEventConflicts(ev.date, ev.startTime, ev.endTime, ev.id).length > 0;
+                  return `<div class="cal-pill ${hasConflict ? "conflict" : ""}" title="${esc(ev.title)}">${esc(formatTime12(ev.startTime))} ${esc(ev.title)}</div>`;
+                }).join("")}
+                ${dayEvs.length > 2 ? `<div style="font-size:0.7rem;color:var(--text-muted);">+${dayEvs.length - 2} more</div>` : ""}
+              </div>
+            `;
+          }
+          host.innerHTML = `<div class="month-grid">${headers}${cells}</div>`;
+        } else if (calView === "week") {
+          const weekStart = new Date(cy, cm - 1, cd - cursorDt.getDay());
+          const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+          document.getElementById("calRangeTitle").textContent = `${weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${weekEnd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+          let cols = "";
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+            const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            const dayEvs = state.events.filter(e => e.date === iso).sort((a, b) => a.startTime.localeCompare(b.startTime));
+            cols += `
+              <div class="week-col ${iso === todayISO() ? "today" : ""}" data-cal-day="${iso}">
+                <div class="week-col-head">${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                  ${dayEvs.length ? dayEvs.map(ev => `<div class="cal-pill ${findEventConflicts(ev.date, ev.startTime, ev.endTime, ev.id).length ? "conflict" : ""}">${esc(formatTime12(ev.startTime))} ${esc(ev.title)}</div>`).join("") : `<span style="font-size:0.78rem;color:var(--text-muted);">Free</span>`}
+                </div>
+              </div>
+            `;
+          }
+          host.innerHTML = `<div class="week-grid">${cols}</div>`;
+        } else {
+          document.getElementById("calRangeTitle").textContent = formatDatePretty(selectedCalDate);
+          const dayEvs = state.events.filter(e => e.date === selectedCalDate).sort((a, b) => a.startTime.localeCompare(b.startTime));
+          const slots = findFreeSlots(selectedCalDate, 60);
+          host.innerHTML = `
+            <div class="list-stack">
+              ${dayEvs.length ? dayEvs.map(ev => {
+                const conflicts = findEventConflicts(ev.date, ev.startTime, ev.endTime, ev.id);
+                return `
+                  <div class="item-card approved-card">
+                    <div>
+                      <div class="item-title">${esc(ev.title)} ${conflicts.length ? `<span class="badge status-conflict">Conflict</span>` : ""}</div>
+                      <div class="item-meta">
+                        <span>🕒 ${esc(formatTime12(ev.startTime))} – ${esc(formatTime12(ev.endTime))}</span>
+                        <span>📍 ${esc(ev.location || "No location")}</span>
+                        <span>🗂 ${esc(ev.calendar)}</span>
+                      </div>
+                    </div>
+                    <div class="item-actions">
+                      <button class="btn btn-sm" data-event-edit="${ev.id}" type="button">✎ Edit</button>
+                      <button class="btn btn-sm btn-danger-ghost" data-event-delete="${ev.id}" type="button">🗑</button>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div class="empty-state">No events scheduled on ${esc(formatDatePretty(selectedCalDate))}.</div>`}
+              <div style="margin-top:8px;">
+                <strong style="font-size:0.84rem;">Open 1-Hour Slots:</strong>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                  ${slots.map(s => `<button class="slot-chip" type="button" data-use-slot="${s.start}|${s.end}">+ ${formatTime12(s.start)} – ${formatTime12(s.end)}</button>`).join("") || `<span style="font-size:0.82rem;color:var(--text-muted);">No open slots left.</span>`}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Selected day sidebar list
+        document.getElementById("selectedDayHeading").textContent = `Events on ${formatDatePretty(selectedCalDate)}`;
+        const selEvents = state.events.filter(e => e.date === selectedCalDate).sort((a, b) => a.startTime.localeCompare(b.startTime));
+        document.getElementById("selectedDayEvents").innerHTML = selEvents.length
+          ? selEvents.map(ev => {
+              const conflict = findEventConflicts(ev.date, ev.startTime, ev.endTime, ev.id).length > 0;
+              return `
+                <article class="item-card approved-card">
+                  <div>
+                    <div class="item-title">${esc(ev.title)} ${conflict ? `<span class="badge status-conflict">Conflict</span>` : ""}</div>
+                    ${ev.description ? `<div class="item-desc">${esc(ev.description)}</div>` : ""}
+                    <div class="item-meta">
+                      <span>🕒 ${esc(formatTime12(ev.startTime))} – ${esc(formatTime12(ev.endTime))}</span>
+                      ${ev.location ? `<span>📍 ${esc(ev.location)}</span>` : ""}
+                      <span>🗂 ${esc(ev.calendar)}</span>
+                    </div>
+                  </div>
+                  <div class="item-actions">
+                    <a class="btn btn-sm" href="${esc(buildGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer">↗ Google</a>
+                    <button class="btn btn-sm" data-event-edit="${ev.id}" type="button">✎</button>
+                    <button class="btn btn-sm btn-danger-ghost" data-event-delete="${ev.id}" type="button">🗑</button>
+                  </div>
+                </article>
+              `;
+            }).join("")
+          : `<div class="empty-state">No events on ${esc(formatDatePretty(selectedCalDate))}.</div>`;
+
+        checkLiveEventConflict();
+      }
+
+      function checkLiveEventConflict() {
+        const d = document.getElementById("eDate").value;
+        const s = document.getElementById("eStart").value;
+        const e = document.getElementById("eEnd").value;
+        const box = document.getElementById("liveConflictNotice");
+        if (!d || !s || !e) { box.innerHTML = ""; return; }
+        const conflicts = findEventConflicts(d, s, e);
+        box.innerHTML = conflicts.length
+          ? `<div class="alert-banner alert-danger" style="margin-bottom:8px;"><span>⚠️ Conflict with: ${conflicts.map(c => `"${esc(c.title)}" (${esc(formatTime12(c.startTime))}–${esc(formatTime12(c.endTime))})`).join(", ")}</span></div>`
+          : "";
+      }
+
+      function renderAIAssistant() {
+        const box = document.getElementById("aiChatBox");
+        box.innerHTML = state.chatHistory.map(m => {
+          const prop = m.proposalId ? state.pendingProposals.find(p => p.id === m.proposalId) : null;
+          return `
+            <div class="msg ${m.role}">
+              <div style="white-space:pre-line;">${esc(m.text)}</div>
+              ${prop ? `
+                <div class="proposal-inline">
+                  <strong>Pending Approval:</strong> ${esc(prop.payload.title)}
+                  <div style="margin-top:6px;display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-primary" data-review-prop="${prop.id}" type="button">Review &amp; Confirm</button>
+                    <button class="btn btn-sm btn-danger-ghost" data-cancel-prop="${prop.id}" type="button">Cancel</button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderApprovalsAndLog() {
+        const propEl = document.getElementById("pendingProposalsList");
+        propEl.innerHTML = state.pendingProposals.length
+          ? state.pendingProposals.map(p => `
+              <article class="item-card pending-card">
+                <div>
+                  <div class="item-title">${esc(p.summary)}</div>
+                  <div class="item-desc">${esc(p.payload.title)} · Prepared at ${esc(p.createdAt)}</div>
+                </div>
+                <div class="item-actions">
+                  <button class="btn btn-sm btn-primary" data-review-prop="${p.id}" type="button">Review &amp; Confirm</button>
+                  <button class="btn btn-sm btn-danger-ghost" data-cancel-prop="${p.id}" type="button">Cancel</button>
+                </div>
+              </article>
+            `).join("")
+          : `<div class="empty-state">No pending proposals. Every change awaits confirmation here when saved for later.</div>`;
+
+        const logEl = document.getElementById("auditLogList");
+        logEl.innerHTML = state.auditLog.length
+          ? state.auditLog.map(l => `
+              <div class="item-card">
+                <div>
+                  <div class="item-meta" style="margin-bottom:2px;">
+                    <span class="badge ${l.status === "CONFIRMED" ? "status-approved" : l.status === "FAILED" || l.status === "DELETED" ? "status-overdue" : "status-pending"}">${esc(l.status)}</span>
+                    <span>${esc(l.time)}</span>
+                  </div>
+                  <div style="font-size:0.86rem;">${esc(l.message)}</div>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="empty-state">No log entries yet.</div>`;
+      }
+
+      function renderSettings() {
+        document.getElementById("gEmail").value = state.googleEmail || "";
+        document.getElementById("gClientId").value = state.googleClientId || "";
+        document.getElementById("sReminderMins").value = String(state.reminderMinutes || 60);
+        document.getElementById("sUserName").value = state.userName || "";
+
+        const badge = document.getElementById("gcalStatusBadge");
+        if (state.googleAccessToken) {
+          badge.textContent = "Google OAuth Connected";
+          badge.className = "badge status-approved";
+        } else {
+          badge.textContent = "Local + Link / .ics Ready";
+          badge.className = "badge cat-Study";
+        }
+      }
+
+      // =========================================================
+      // NAVIGATION & EVENT WIRING
+      // =========================================================
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+        document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === `view-${viewName}`));
+      }
+
+      document.querySelector(".nav-list").addEventListener("click", e => {
+        const btn = e.target.closest("[data-view]");
+        if (btn) switchView(btn.dataset.view);
+      });
+
+      document.body.addEventListener("click", e => {
+        const jump = e.target.closest("[data-jump]");
+        if (jump) { switchView(jump.dataset.jump); return; }
+
+        const tToggle = e.target.closest("[data-task-toggle]");
+        if (tToggle) {
+          const t = state.tasks.find(x => x.id === tToggle.dataset.taskToggle);
+          if (t) {
+            stageAndConfirmProposal({
+              type: "toggle_task",
+              summary: t.completed ? "Reopen Task" : "Mark Task Completed",
+              payload: { ...t, completed: !t.completed }
+            });
+          }
+          return;
+        }
+
+        const tSched = e.target.closest("[data-task-schedule]");
+        if (tSched) {
+          const t = state.tasks.find(x => x.id === tSched.dataset.taskSchedule);
+          if (t) {
+            document.getElementById("eTitle").value = t.title;
+            document.getElementById("eDate").value = t.dueDate || todayISO();
+            document.getElementById("eStart").value = t.dueTime || "18:00";
+            document.getElementById("eEnd").value = minutesToTime(timeToMinutes(t.dueTime || "18:00") + 60);
+            document.getElementById("eDesc").value = t.description || "";
+            switchView("calendar");
+            checkLiveEventConflict();
+            showToast("Prepared task in Event form — submit to confirm.");
+          }
+          return;
+        }
+
+        const tEdit = e.target.closest("[data-task-edit]");
+        if (tEdit) {
+          const t = state.tasks.find(x => x.id === tEdit.dataset.taskEdit);
+          if (t) {
+            document.getElementById("etId").value = t.id;
+            document.getElementById("etTitle").value = t.title;
+            document.getElementById("etCategory").value = t.category;
+            document.getElementById("etPriority").value = t.priority;
+            document.getElementById("etDate").value = t.dueDate || "";
+            document.getElementById("etTime").value = t.dueTime || "";
+            document.getElementById("etDesc").value = t.description || "";
+            document.getElementById("editTaskModal").classList.add("open");
+          }
+          return;
+        }
+
+        const tDel = e.target.closest("[data-task-delete]");
+        if (tDel) { requestDeleteConfirmation("task", tDel.dataset.taskDelete); return; }
+
+        const eEdit = e.target.closest("[data-event-edit]");
+        if (eEdit) {
+          const ev = state.events.find(x => x.id === eEdit.dataset.eventEdit);
+          if (ev) {
+            document.getElementById("eeId").value = ev.id;
+            document.getElementById("eeTitle").value = ev.title;
+            document.getElementById("eeDate").value = ev.date;
+            document.getElementById("eeStart").value = ev.startTime;
+            document.getElementById("eeEnd").value = ev.endTime;
+            document.getElementById("eeLocation").value = ev.location || "";
+            document.getElementById("eeCalendar").value = ev.calendar;
+            document.getElementById("eeDesc").value = ev.description || "";
+            document.getElementById("editEventModal").classList.add("open");
+          }
+          return;
+        }
+
+        const eDel = e.target.closest("[data-event-delete]");
+        if (eDel) { requestDeleteConfirmation("event", eDel.dataset.eventDelete); return; }
+
+        const calDay = e.target.closest("[data-cal-day]");
+        if (calDay) {
+          selectedCalDate = calDay.dataset.calDay;
+          document.getElementById("eDate").value = selectedCalDate;
+          renderCalendarView();
+          return;
+        }
+
+        const slotBtn = e.target.closest("[data-use-slot]");
+        if (slotBtn) {
+          const [s, en] = slotBtn.dataset.useSlot.split("|");
+          document.getElementById("eDate").value = selectedCalDate;
+          document.getElementById("eStart").value = s;
+          document.getElementById("eEnd").value = en;
+          checkLiveEventConflict();
+          showToast(`Selected open slot ${formatTime12(s)} – ${formatTime12(en)}`);
+          return;
+        }
+
+        const revProp = e.target.closest("[data-review-prop]");
+        if (revProp) { openProposalModal(revProp.dataset.reviewProp); return; }
+
+        const canProp = e.target.closest("[data-cancel-prop]");
+        if (canProp) { cancelProposal(canProp.dataset.cancelProp); return; }
+      });
+
+      // Forms
+      document.getElementById("taskForm").addEventListener("submit", e => {
+        e.preventDefault();
+        stageAndConfirmProposal({
+          type: "create_task",
+          summary: "Create Task",
+          payload: {
+            title: document.getElementById("tTitle").value.trim(),
+            category: document.getElementById("tCategory").value,
+            priority: document.getElementById("tPriority").value,
+            dueDate: document.getElementById("tDate").value,
+            dueTime: document.getElementById("tTime").value,
+            description: document.getElementById("tDesc").value.trim()
+          }
+        });
+        e.target.reset();
+        document.getElementById("tPriority").value = "Medium";
+        document.getElementById("tDate").value = todayISO();
+      });
+
+      document.getElementById("editTaskForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("etId").value;
+        document.getElementById("editTaskModal").classList.remove("open");
+        stageAndConfirmProposal({
+          type: "update_task",
+          summary: "Update Task",
+          payload: {
+            id,
+            title: document.getElementById("etTitle").value.trim(),
+            category: document.getElementById("etCategory").value,
+            priority: document.getElementById("etPriority").value,
+            dueDate: document.getElementById("etDate").value,
+            dueTime: document.getElementById("etTime").value,
+            description: document.getElementById("etDesc").value.trim()
+          }
+        });
+      });
+
+      document.getElementById("eventForm").addEventListener("submit", e => {
+        e.preventDefault();
+        stageAndConfirmProposal({
+          type: "create_event",
+          summary: "Create Calendar Event",
+          payload: {
+            title: document.getElementById("eTitle").value.trim(),
+            calendar: document.getElementById("eCalendar").value,
+            date: document.getElementById("eDate").value,
+            startTime: document.getElementById("eStart").value,
+            endTime: document.getElementById("eEnd").value,
+            location: document.getElementById("eLocation").value.trim(),
+            description: document.getElementById("eDesc").value.trim()
+          }
+        });
+      });
+
+      document.getElementById("editEventForm").addEventListener("submit", e => {
+        e.preventDefault();
+        document.getElementById("editEventModal").classList.remove("open");
+        stageAndConfirmProposal({
+          type: "update_event",
+          summary: "Update / Reschedule Calendar Event",
+          payload: {
+            id: document.getElementById("eeId").value,
+            title: document.getElementById("eeTitle").value.trim(),
+            date: document.getElementById("eeDate").value,
+            startTime: document.getElementById("eeStart").value,
+            endTime: document.getElementById("eeEnd").value,
+            location: document.getElementById("eeLocation").value.trim(),
+            calendar: document.getElementById("eeCalendar").value,
+            description: document.getElementById("eeDesc").value.trim()
+          }
+        });
+      });
+
+      ["eDate", "eStart", "eEnd"].forEach(id => {
+        document.getElementById(id).addEventListener("change", checkLiveEventConflict);
+      });
+
+      document.getElementById("suggestSlotsBtn").addEventListener("click", () => {
+        const target = document.getElementById("eDate").value || selectedCalDate;
+        const slots = findFreeSlots(target, 60);
+        document.getElementById("freeSlotsBox").innerHTML = slots.length
+          ? `<div style="font-size:0.82rem;font-weight:600;margin-bottom:6px;">Available 1-hr slots on ${esc(formatDatePretty(target))}:</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${slots.map(s => `<button class="slot-chip" type="button" data-use-slot="${s.start}|${s.end}">+ ${formatTime12(s.start)} – ${formatTime12(s.end)}</button>`).join("")}</div>`
+          : `<div class="empty-state">No open 1-hour slots between 8 AM and 10 PM.</div>`;
+      });
+
+      // Calendar Navigation
+      document.getElementById("calViewSwitcher").addEventListener("click", e => {
+        const b = e.target.closest("[data-calview]");
+        if (!b) return;
+        calView = b.dataset.calview;
+        document.querySelectorAll("#calViewSwitcher button").forEach(x => x.classList.toggle("active", x === b));
+        renderCalendarView();
+      });
+
+      document.getElementById("calTodayBtn").addEventListener("click", () => {
+        calCursorDate = todayISO();
+        selectedCalDate = todayISO();
+        renderCalendarView();
+      });
+
+      document.getElementById("calPrevBtn").addEventListener("click", () => {
+        const [y, m, d] = calCursorDate.split("-").map(Number);
+        const dt = calView === "month" ? new Date(y, m - 2, 1) : new Date(y, m - 1, d - (calView === "week" ? 7 : 1));
+        calCursorDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        if (calView === "day") selectedCalDate = calCursorDate;
+        renderCalendarView();
+      });
+
+      document.getElementById("calNextBtn").addEventListener("click", () => {
+        const [y, m, d] = calCursorDate.split("-").map(Number);
+        const dt = calView === "month" ? new Date(y, m, 1) : new Date(y, m - 1, d + (calView === "week" ? 7 : 1));
+        calCursorDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        if (calView === "day") selectedCalDate = calCursorDate;
+        renderCalendarView();
+      });
+
+      // Task filters
+      ["fStatus", "fCategory", "fPriority"].forEach(id => document.getElementById(id).addEventListener("change", renderTasksView));
+      document.getElementById("fSearch").addEventListener("input", renderTasksView);
+
+      // AI Chat
+      document.getElementById("aiSampleChips").addEventListener("click", e => {
+        const chip = e.target.closest(".chip-btn");
+        if (!chip) return;
+        document.getElementById("aiInput").value = chip.textContent;
+        handleAICommand(chip.textContent);
+        document.getElementById("aiInput").value = "";
+      });
+
+      document.getElementById("aiCommandForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const inp = document.getElementById("aiInput");
+        const val = inp.value.trim();
+        inp.value = "";
+        handleAICommand(val);
+      });
+
+      // Confirmation modal controls
+      document.getElementById("confirmProposalBtn").addEventListener("click", () => executeProposal(activeProposalId));
+      document.getElementById("cancelProposalBtn").addEventListener("click", () => cancelProposal(activeProposalId));
+      document.getElementById("keepPendingBtn").addEventListener("click", () => {
+        closeProposalModal();
+        showToast("Saved in Pending Proposals Queue.");
+      });
+
+      // Delete modal controls
+      document.getElementById("confirmDeleteBtn").addEventListener("click", executeConfirmedDeletion);
+      document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+        activeDeleteTarget = null;
+        document.getElementById("deleteConfirmModal").classList.remove("open");
+        showToast("Deletion cancelled.");
+      });
+
+      document.getElementById("cancelEditTaskBtn").addEventListener("click", () => document.getElementById("editTaskModal").classList.remove("open"));
+      document.getElementById("cancelEditEventBtn").addEventListener("click", () => document.getElementById("editEventModal").classList.remove("open"));
+
+      // Notifications
+      document.getElementById("openNotifsBtn").addEventListener("click", () => {
+        const notifs = computeNotifications();
+        document.getElementById("notificationsList").innerHTML = notifs.length
+          ? notifs.map(n => `
+              <div class="item-card">
+                <div>
+                  <div class="item-meta"><span class="badge ${n.cls}">${esc(n.badge)}</span></div>
+                  <div class="item-title">${esc(n.title)}</div>
+                  <div style="font-size:0.83rem;color:var(--text-muted);">${esc(n.detail)}</div>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="empty-state">No overdue tasks or upcoming reminders within ${state.reminderMinutes} minutes.</div>`;
+        document.getElementById("notificationsModal").classList.add("open");
+      });
+      document.getElementById("closeNotifsBtn").addEventListener("click", () => document.getElementById("notificationsModal").classList.remove("open"));
+
+      // Google & Settings
+      document.getElementById("gcalConfigForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.googleEmail = document.getElementById("gEmail").value.trim();
+        state.googleClientId = document.getElementById("gClientId").value.trim();
+        const newCal = document.getElementById("gNewCal").value.trim();
+        if (newCal && !state.calendars.includes(newCal)) {
+          state.calendars.push(newCal);
+          state.activeCalendar = newCal;
+        } else {
+          state.activeCalendar = document.getElementById("gDefaultCal").value;
+        }
+        document.getElementById("gNewCal").value = "";
+        addLog("INFO", `Updated Google Calendar settings (${state.activeCalendar}).`);
+        saveState();
+        renderAll();
+        showToast("Google Calendar settings saved.");
+      });
+
+      document.getElementById("gcalConnectOAuthBtn").addEventListener("click", loadGoogleGisAndAuth);
+      document.getElementById("gcalSyncReadBtn").addEventListener("click", readGoogleEvents);
+
+      document.getElementById("settingsForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.reminderMinutes = Number(document.getElementById("sReminderMins").value);
+        state.userName = document.getElementById("sUserName").value.trim() || "Friend";
+        saveState();
+        renderAll();
+        showToast("Preferences saved.");
+      });
+
+      document.getElementById("reqBrowserNotifBtn").addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          showToast("Desktop notifications not supported in this browser.");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        showToast(perm === "granted" ? "🔔 Desktop alerts enabled!" : "Permission not granted.");
+      });
+
+      // Import / Export ICS & JSON
+      function exportAllIcs() {
+        if (!state.events.length) { showToast("No events to export."); return; }
+        downloadFile("task_assistant_schedule.ics", buildIcs(state.events), "text/calendar");
+        showToast("Exported .ics file.");
+      }
+      document.getElementById("exportIcsBtn").addEventListener("click", exportAllIcs);
+      document.getElementById("exportAllIcs2Btn").addEventListener("click", exportAllIcs);
+
+      document.getElementById("importIcsTriggerBtn").addEventListener("click", () => document.getElementById("importIcsInput").click());
+      document.getElementById("importIcsInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const blocks = String(r.result).split("BEGIN:VEVENT").slice(1);
+          let count = 0;
+          blocks.forEach(b => {
+            const sum = (b.match(/SUMMARY:(.*)/) || [])[1]?.trim() || "Imported Event";
+            const ds = (b.match(/DTSTART[^:]*:(\d{8})T(\d{4})/) || []);
+            const de = (b.match(/DTEND[^:]*:(\d{8})T(\d{4})/) || []);
+            if (ds[1] && ds[2]) {
+              const date = `${ds[1].slice(0,4)}-${ds[1].slice(4,6)}-${ds[1].slice(6,8)}`;
+              const startTime = `${ds[2].slice(0,2)}:${ds[2].slice(2,4)}`;
+              const endTime = de[2] ? `${de[2].slice(0,2)}:${de[2].slice(2,4)}` : minutesToTime(timeToMinutes(startTime) + 60);
+              state.events.push({
+                id: uid("e"),
+                title: sum,
+                date,
+                startTime,
+                endTime,
+                description: "Imported from .ics",
+                location: "",
+                calendar: state.activeCalendar,
+                googleEventId: ""
+              });
+              count++;
+            }
+          });
+          addLog("INFO", `Imported ${count} event(s) from .ics file.`);
+          saveState();
+          renderAll();
+          showToast(`Imported ${count} event(s).`);
+        };
+        r.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("backupJsonBtn").addEventListener("click", () => {
+        downloadFile("personal_task_assistant_backup.json", JSON.stringify(state, null, 2), "application/json");
+        showToast("JSON backup downloaded.");
+      });
+      document.getElementById("restoreJsonBtn").addEventListener("click", () => document.getElementById("restoreFileInput").click());
+      document.getElementById("restoreFileInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            state = { ...createDefaultState(), ...JSON.parse(r.result) };
+            saveState();
+            renderAll();
+            showToast("Backup restored.");
+          } catch {
+            showToast("Invalid JSON file.");
+          }
+        };
+        r.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("clearLogBtn").addEventListener("click", () => {
+        state.auditLog = [];
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("resetSampleDataBtn").addEventListener("click", () => {
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        showToast("Reset to sample data.");
+      });
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        renderAll();
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        }
+      });
+
+      // Init defaults
+      document.getElementById("tDate").value = todayISO();
+      document.getElementById("eDate").value = todayISO();
+      renderAll();
+      setInterval(() => {
+        const badge = document.getElementById("notifBadge");
+        const count = computeNotifications().length;
+        badge.textContent = count;
+        badge.style.display = count ? "grid" : "none";
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>
